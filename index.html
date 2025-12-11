@@ -23,7 +23,8 @@
         <form id="expense-form">
             <p>Add your expense:</p>
             <div class="form-control">
-                <input type="text" id="expense-input" placeholder="What would you like to register">
+                <input type="text" id="expense-name-input" placeholder="Expense">
+                <input type="number" id="expense-value-input" placeholder="Value">
                 <button type="submit">
                     <i class="fa-solid fa-plus"></i>
                 </button>
@@ -33,6 +34,7 @@
             <p>Edit your expense:</p>
             <div class="form-control">
                 <input type="text" id="expense-edit-input">
+                <input type="number" id="expense-edit-value">
                 <button type="submit">
                     <i class="fa-solid fa-check-double"></i>
                 </button>
@@ -58,7 +60,6 @@
                 </select>
             </div>
         </div>
-
         <div id="expense-list">
         </div>
 

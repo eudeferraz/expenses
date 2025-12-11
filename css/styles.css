@@ -1,4 +1,10 @@
 /* Geral */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 * {
     padding: 0;
     margin: 0;
@@ -86,6 +92,12 @@ select {
 
 .form-control input {
     margin-right: 0.3rem;
+}
+
+#expense-value-input,
+#expense-edit-value {
+    min-width: 15px;
+    max-width: 40%;
 }
 
 #cancel-edit-btn {

@@ -1,24 +1,31 @@
 // seleção de elementos
 const expenseForm = document.querySelector("#expense-form");
-const expenseInput = document.querySelector("#expense-input");
+const expenseNameInput = document.querySelector("#expense-name-input");
+const expenseValueInput = document.querySelector("#expense-value-input");
 const expenseList = document.querySelector("#expense-list");
 const editForm = document.querySelector("#edit-form");
 const expenseEditInput = document.querySelector("#expense-edit-input");
+const expenseEditValue = document.querySelector("#expense-edit-value");
 const cancelEditBtn = document.querySelector("#cancel-edit-btn");
 const searchInput = document.querySelector("#expense-search-input");
 const eraseBtn = document.querySelector("#erase-button");
 const filterBtn = document.querySelector("#filter-select");
 
+let oldInputName;
 let oldInputValue;
 
 // funções
-const saveExpense = (text, paid = 0, save = 1) => {
+const saveExpense = (name, value, paid = 0, save = 1) => {
     const expense = document.createElement("div");
     expense.classList.add("expense");
 
     const expenseTitle = document.createElement("h3");
-    expenseTitle.innerText = text;
+    expenseTitle.innerText = name;
     expense.appendChild(expenseTitle);
+
+    const expenseValue = document.createElement("p");
+    expenseValue.innerText = value;
+    expense.appendChild(expenseValue);
 
     const payBnt = document.createElement("button");
     payBnt.classList.add("pay-expense");
@@ -41,12 +48,13 @@ const saveExpense = (text, paid = 0, save = 1) => {
     }
 
     if (save) {
-        saveExpenseLocalStorage({ text, paid: 0 });
+        saveExpenseLocalStorage({ name, value, paid: 0 });
     }
 
     expenseList.appendChild(expense);
 
-    expenseInput.value = "";
+    expenseNameInput.value = "";
+    expenseValueInput.value = "";
 };
 
 // esconde/exibe o formulário quando o usuário clicar no botão de editar a expense
@@ -56,17 +64,22 @@ const toggleForms = () => {
     expenseList.classList.toggle("hide");
 };
 
-const updateExpense = (text) => {
+const updateExpense = (name, value) => {
     const expenses = document.querySelectorAll(".expense");
 
     expenses.forEach((expense) => {
         let expenseTitle = expense.querySelector("h3");
+        let expenseValue = expense.querySelector("p");
 
-        if (expenseTitle.innerText === oldInputValue) {
-            expenseTitle.innerText = text;
+        if (expenseTitle.innerText === oldInputName) {
+            expenseTitle.innerText = name;
+
+            if (expenseValue.innerText === oldInputValue) {
+                expenseValue.innerText = value;
+            }
 
             // local storage
-            updateExpenseLocalStorage(oldInputValue, text);
+            updateExpenseLocalStorage(oldInputName, name, oldInputValue, value);
         }
     });
 };
@@ -80,8 +93,6 @@ const getSearchedExpenses = (search) => {
             .innerText.toLowerCase();
 
         expense.style.display = "flex";
-
-        console.log(expenseTitle);
 
         if (!expenseTitle.includes(search)) {
             expense.style.display = "none";
@@ -122,10 +133,11 @@ const filterExpenses = (filterValue) => {
 expenseForm.addEventListener("submit", (e) => {
     e.preventDefault(); //evita que o formulário seja enviado quando o usuário pressiona o botão
 
-    const inputValue = expenseInput.value;
+    const expenseInputNameValue = expenseNameInput.value;
+    const expenseInputValue = expenseValueInput.value;
 
-    if (inputValue) {
-        saveExpense(inputValue);
+    if (expenseInputNameValue && expenseInputValue) {
+        saveExpense(expenseInputNameValue, expenseInputValue);
     }
 });
 
@@ -133,10 +145,16 @@ document.addEventListener("click", (e) => {
     const targetElement = e.target;
     const parentElement = targetElement.closest("div");
     let expenseTitle;
+    let expenseValue;
 
     // get expense title
     if (parentElement && parentElement.querySelector("h3")) {
         expenseTitle = parentElement.querySelector("h3").innerText || "";
+    }
+
+    // get expense value
+    if (parentElement && parentElement.querySelector("p")) {
+        expenseValue = parentElement.querySelector("p").innerText || "";
     }
 
     // pay expense
@@ -159,7 +177,10 @@ document.addEventListener("click", (e) => {
         // chama a função de esconder/exibir o formulário
         toggleForms();
         expenseEditInput.value = expenseTitle;
-        oldInputValue = expenseTitle;
+        oldInputName = expenseTitle;
+
+        expenseEditValue.value = expenseValue;
+        oldInputValue = expenseValue;
     }
 });
 
@@ -171,10 +192,11 @@ cancelEditBtn.addEventListener("click", (e) => {
 editForm.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const expenseEditInputValue = expenseEditInput.value;
+    const expenseEditInputName = expenseEditInput.value;
+    const expenseEditInputValue = expenseEditValue.value;
 
-    if (expenseEditInputValue) {
-        updateExpense(expenseEditInputValue);
+    if (expenseEditInputName) {
+        updateExpense(expenseEditInputName, expenseEditInputValue);
     }
 
     toggleForms();
@@ -209,7 +231,7 @@ const loadExpenses = () => {
     const expenses = getExpensesLocalStorage();
 
     expenses.forEach((expense) => {
-        saveExpense(expense.text, expense.paid, 0);
+        saveExpense(expense.name, expense.value, expense.paid, 0);
     });
 };
 
@@ -224,7 +246,7 @@ const removeExpenseLocalStorage = (expenseText) => {
     const expenses = getExpensesLocalStorage();
 
     const filteredExpenses = expenses.filter(
-        (expense) => expense.text != expenseText
+        (expense) => expense.name != expenseText
     );
     localStorage.setItem("expenses", JSON.stringify(filteredExpenses));
 };
@@ -233,18 +255,27 @@ const updateExpenseStatusLocalStorage = (expenseText) => {
     const expenses = getExpensesLocalStorage();
 
     expenses.map((expense) => {
-        expense.text === expenseText ? (expense.paid = !expense.paid) : null;
+        expense.name === expenseText ? (expense.paid = !expense.paid) : null;
     });
 
     localStorage.setItem("expenses", JSON.stringify(expenses));
 };
 
-const updateExpenseLocalStorage = (expenseOldText, expenseNewText) => {
+const updateExpenseLocalStorage = (
+    expenseOldText,
+    expenseNewText,
+    expenseOldValue,
+    expenseNewValue
+) => {
     const expenses = getExpensesLocalStorage();
 
     expenses.map((expense) => {
-        expense.text === expenseOldText
-            ? (expense.text = expenseNewText)
+        expense.name === expenseOldText
+            ? (expense.name = expenseNewText)
+            : null;
+
+        expense.value === expenseOldValue
+            ? (expense.value = expenseNewValue)
             : null;
     });
 
